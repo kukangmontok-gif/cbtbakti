@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243a">
+<title>JINN CBT — Ujian MATWA</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--pale:#eef5fb;--ink:#172536;--muted:#687789;--line:#d9e2ec;--red:#c62828;--green:#18794e}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:22px 16px}
+.header-inner,main{max-width:900px;margin:auto}
+.brand{font-size:12px;letter-spacing:2px;font-weight:800;color:#b9d9f5}
+h1{font-size:25px;margin:5px 0 2px}
+header p{margin:0;color:#d5e4f2}
+main{padding:18px 14px 90px}
+.panel,.question,.result-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:0 0 15px;box-shadow:0 3px 14px #12263a0a}
+h2{font-size:19px;margin:0 0 9px}
+h3{font-size:16px;margin:0 0 10px}
+.muted{color:var(--muted)}
+.notice{background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:12px 14px;margin:14px 0}
+button{border:0;border-radius:11px;background:var(--blue);color:white;padding:12px 18px;font-weight:750;font-size:15px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#e8eef5;color:var(--ink)}
+button.danger{background:var(--red)}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pill{background:var(--pale);color:#164c78;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:750}
+.progress{height:8px;background:#e4ebf2;border-radius:20px;overflow:hidden;margin:12px 0 18px}
+.progress>div{height:100%;background:#2383c7;width:0;transition:width .2s}
+.qtext{font-weight:700;font-size:16px;margin:0 0 13px}
+.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0;cursor:pointer}
+.option:has(input:checked){border-color:var(--blue);background:#f0f7fd}
+.option input{margin-top:4px;accent-color:var(--blue)}
+textarea{width:100%;min-height:115px;border:1px solid #cbd6e2;border-radius:10px;padding:12px;font:inherit;resize:vertical}
+.nav{display:flex;gap:9px;justify-content:space-between;margin-top:16px}
+.nav button{flex:1}
+.hidden{display:none!important}
+#warning{position:fixed;inset:0;background:#170b0bdc;z-index:20;display:grid;place-items:center;padding:20px}
+.warning-box{background:#fff;border-radius:18px;padding:25px;max-width:420px;width:100%;text-align:center}
+.warning-box h2{color:var(--red);font-size:24px}
+#warningCount{font-size:38px;font-weight:900;color:var(--red)}
+.watermark{position:fixed;right:10px;bottom:8px;color:#61758a88;font-size:10px;letter-spacing:1.3px;font-weight:900;pointer-events:none;z-index:5}
+.review-good{color:var(--green);font-weight:800}
+.review-bad{color:var(--red);font-weight:800}
+.answer-line{padding:10px 0;border-top:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(min-width:700px){main{padding-top:25px}.question,.panel{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+  <div class="brand">JINN CBT</div>
+  <h1>Ujian Matematika Wajib</h1>
+  <p>Persamaan & Fungsi Kuadrat • Komposisi Fungsi • Fungsi Invers</p>
+</div></header>
+<main>
+<section id="intro" class="panel">
+  <h2>Petunjuk Pengerjaan</h2>
+  <p>Ujian terdiri dari <b>20 pilihan ganda</b> dan <b>5 soal esai</b>. Pilih satu jawaban untuk setiap soal pilihan ganda dan tulis jawaban esai pada kolom yang tersedia.</p>
+  <div class="notice"><b>Mode pengawasan:</b> Berpindah tab/aplikasi atau membuat halaman ujian tidak terlihat akan dihitung sebagai pelanggaran. Maksimal 3 kali. Pada pelanggaran ketiga, ujian otomatis diakhiri dan jawaban yang sudah terisi dikumpulkan.</div>
+  <p class="muted">Pastikan browser tidak diminimalkan selama ujian. Bunyi peringatan memerlukan interaksi awal dan mengikuti batas volume perangkat/browser.</p>
+  <button id="startBtn">Mulai Ujian</button>
+</section>
+
+<section id="exam" class="hidden">
+  <div class="panel">
+    <div class="topline"><span class="pill" id="sectionLabel">Pilihan Ganda</span><b id="counter">Soal 1 dari 25</b><span class="pill">Pelanggaran: <span id="strikes">0</span>/3</span></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="muted" id="progressText">Jawab semua soal dengan teliti.</div>
+  </div>
+  <div id="questionHost"></div>
+  <div class="nav">
+    <button class="secondary" id="prevBtn">Sebelumnya</button>
+    <button id="nextBtn">Berikutnya</button>
+  </div>
+  <div class="panel" style="margin-top:15px">
+    <div class="topline"><span class="muted">Sudah dijawab: <b id="answered">0</b>/25</span><button class="danger" id="finishBtn">Selesaikan Ujian</button></div>
+    <p class="muted" style="font-size:12px;margin:0">Pastikan jawaban sudah diperiksa sebelum menyelesaikan ujian.</p>
+  </div>
+</section>
+
+<section id="results" class="hidden">
+  <div class="panel">
+    <h2 id="resultTitle">Ujian Selesai</h2>
+    <p id="resultReason" class="muted"></p>
+    <div class="topline">
+      <div><div class="muted">Nilai pilihan ganda</div><div style="font-size:32px;font-weight:900" id="score">0/20</div></div>
+      <div><div class="muted">Benar</div><div style="font-size:25px;font-weight:850;color:var(--green)" id="correct">0</div></div>
+      <div><div class="muted">Salah/kosong</div><div style="font-size:25px;font-weight:850;color:var(--red)" id="wrong">20</div></div>
+    </div>
+    <p class="muted">Esai ditampilkan bersama jawabanmu. Penilaian esai dilakukan secara manual karena jawaban dapat memiliki variasi penulisan.</p>
+  </div>
+  <div class="panel"><h2>Review Pilihan Ganda</h2><div id="mcReview"></div></div>
+  <div class="panel"><h2>Jawaban Esai</h2><div id="essayReview"></div></div>
+  <button onclick="window.print()" class="secondary">Cetak / Simpan Hasil</button>
+</section>
+<footer>JINN CBT • Latihan MATWA</footer>
+</main>
+<div class="watermark">BY BHAKTI XML</div>
+
+<div id="warning" class="hidden" role="alertdialog" aria-modal="true">
+  <div class="warning-box">
+    <h2>PERINGATAN!</h2>
+    <p>Kamu terdeteksi keluar dari halaman ujian atau berpindah aplikasi.</p>
+    <div id="warningCount">1/3</div>
+    <p id="warningMessage">Jangan ulangi pelanggaran ini.</p>
+    <button id="continueBtn">Kembali ke Ujian</button>
+  </div>
+</div>
+
+<script>
+const mc = [
+{q:"Akar-akar dari x² − 7x + 12 = 0 adalah ....",o:["1 dan 12","2 dan 6","3 dan 4","−3 dan −4","−2 dan −6"],a:2,e:"(x−3)(x−4)=0, sehingga akar 3 dan 4."},
+{q:"Akar-akar persamaan 2x² − 5x − 3 = 0 adalah ....",o:["3 dan −1/2","−3 dan 1/2","1 dan −3/2","3 dan 1/2","−1 dan 3/2"],a:0,e:"(2x+1)(x−3)=0, sehingga x=−1/2 atau x=3."},
+{q:"Jumlah akar persamaan 3x² − 8x + 2 = 0 adalah ....",o:["−8/3","8/3","2/3","−2/3","3/8"],a:1,e:"Jumlah akar = −b/a = 8/3."},
+{q:"Hasil kali akar persamaan 4x² + 3x − 7 = 0 adalah ....",o:["7/4","−7/4","3/4","−3/4","4/7"],a:1,e:"Hasil kali akar = c/a = −7/4."},
+{q:"Diskriminan persamaan x² − 4x + 4 = 0 adalah ....",o:["−4","−2","0","4","8"],a:2,e:"D = (−4)² − 4(1)(4) = 0."},
+{q:"Persamaan x² + x + 5 = 0 memiliki ....",o:["dua akar real berbeda","dua akar real kembar","tidak memiliki akar real","satu akar nol","akar 1 dan 5"],a:2,e:"D = 1 − 20 = −19, sehingga tidak memiliki akar real."},
+{q:"Sumbu simetri grafik y = 2x² − 8x + 1 adalah ....",o:["x = −2","x = −1","x = 1","x = 2","x = 4"],a:3,e:"x = −b/(2a) = 8/4 = 2."},
+{q:"Titik puncak y = x² − 4x + 1 adalah ....",o:["(2, −3)","(−2, −3)","(2, 3)","(−2, 3)","(4, 1)"],a:0,e:"x puncak = 2; f(2)=4−8+1=−3."},
+{q:"Persamaan kuadrat yang akar-akarnya 5 dan −2 adalah ....",o:["x² + 3x − 10 = 0","x² − 3x − 10 = 0","x² − 7x + 10 = 0","x² + 7x − 10 = 0","x² − 3x + 10 = 0"],a:1,e:"x² − (5−2)x + (5)(−2)=0, yaitu x²−3x−10=0."},
+{q:"Jika α dan β akar x² − 6x + 8 = 0, maka α + β adalah ....",o:["2","4","6","8","−6"],a:2,e:"Jumlah akar = −b/a = 6."},
+{q:"Relasi {(1,2), (2,3), (3,3)} dari A ke B merupakan ....",o:["bukan fungsi","fungsi","fungsi jika 1 dihapus","fungsi jika 3 dihapus","tidak memiliki domain"],a:1,e:"Setiap anggota pertama memiliki tepat satu pasangan."},
+{q:"Manakah relasi berikut yang bukan fungsi?",o:["{(1,2),(2,2)}","{(1,3),(2,4)}","{(1,2),(1,3)}","{(2,5),(3,5)}","{(0,1),(4,1)}"],a:2,e:"Input 1 mempunyai dua output, yaitu 2 dan 3."},
+{q:"Jika f(x)=2x+3 dan g(x)=x−1, maka (f+g)(x) = ....",o:["3x+2","x+2","2x+2","3x+4","2x−4"],a:0,e:"(2x+3)+(x−1)=3x+2."},
+{q:"Jika f(x)=x+2 dan g(x)=3x, maka (f−g)(x) = ....",o:["2x+2","−2x+2","4x+2","−2x−2","3x+2"],a:1,e:"(x+2)−3x=−2x+2."},
+{q:"Jika f(x)=x−2 dan g(x)=x+4, maka (fg)(x) = ....",o:["x²+2x−8","x²−2x−8","x²+6x+8","2x+2","x²−8"],a:0,e:"(x−2)(x+4)=x²+2x−8."},
+{q:"Jika f(x)=x+1 dan g(x)=x−2, maka (f/g)(x) = ....",o:["(x−2)/(x+1)","(x+1)/(x−2), x ≠ 2","2x−1","x²−1","1/(x+1)"],a:1,e:"(f/g)(x)=(x+1)/(x−2), dengan x≠2."},
+{q:"Jika f(x)=2x+1 dan g(x)=x², maka (f∘g)(x) = ....",o:["2x²+1","(2x+1)²","x²+2x","2x+1","x²+1"],a:0,e:"f(g(x))=2(x²)+1=2x²+1."},
+{q:"Jika f(x)=x−3 dan g(x)=4x+2, maka (g∘f)(x) = ....",o:["4x−1","4x−10","4x+5","x−1","4x²−1"],a:1,e:"g(f(x))=4(x−3)+2=4x−10."},
+{q:"Invers dari f(x)=5x−10 adalah ....",o:["(x−10)/5","(x+10)/5","5x+10","10−5x","1/(5x−10)"],a:1,e:"y=5x−10; tukar x dan y, lalu y=(x+10)/5."},
+{q:"Jika f(x)=(x−4)/2, maka f⁻¹(x) = ....",o:["2x−4","2x+4","(x+4)/2","x/2−4","4x+2"],a:1,e:"y=(x−4)/2; tukar x dan y, diperoleh y=2x+4."}
+];
+const essays=[
+{q:"Jelaskan tiga cara yang dapat digunakan untuk menentukan akar-akar persamaan kuadrat.",guide:"Faktorisasi, rumus kuadrat, dan melengkapkan kuadrat sempurna."},
+{q:"Untuk persamaan kuadrat ax²+bx+c=0, tuliskan rumus jumlah akar dan hasil kali akar.",guide:"Jumlah akar α+β=−b/a dan hasil kali akar αβ=c/a."},
+{q:"Jelaskan hubungan nilai diskriminan (D) dengan jenis akar persamaan kuadrat.",guide:"D>0 dua akar real berbeda; D=0 dua akar real kembar; D<0 tidak memiliki akar real."},
+{q:"Diketahui f(x)=2x+3 dan g(x)=x²−1. Tentukan (f∘g)(x) dan jelaskan urutan pengerjaannya.",guide:"f(g(x))=2(x²−1)+3=2x²+1; kerjakan fungsi di dalam terlebih dahulu."},
+{q:"Tentukan invers dari f(x)=3x−6 dengan langkah menukar x dan y.",guide:"y=3x−6; tukar x dan y: x=3y−6; maka y=(x+6)/3."}
+];
+let answers=Array(20).fill(null), essayAnswers=Array(5).fill(""), index=0, strikes=0, ended=false, warningOpen=false, lastViolation=0, audioCtx=null;
+
+const $=id=>document.getElementById(id);
+function startAudio(){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}}
+function alarm(){if(!audioCtx)return;try{const now=audioCtx.currentTime;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="square";osc.frequency.setValueAtTime(880,now);osc.frequency.setValueAtTime(660,now+1.5);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.45,now+.04);gain.gain.setValueAtTime(.45,now+2.8);gain.gain.exponentialRampToValueAtTime(.0001,now+3);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+3);}catch(e){}}
+function countViolation(){
+ if(ended||warningOpen)return;
+ const now=Date.now(); if(now-lastViolation<1800)return; lastViolation=now;
+ strikes++; $("strikes").textContent=strikes; warningOpen=true; $("warning").classList.remove("hidden");
+ $("warningCount").textContent=strikes+"/3"; alarm();
+ if(strikes>=3){$("warningMessage").textContent="Batas pelanggaran tercapai. Ujian otomatis diselesaikan."; $("continueBtn").textContent="Lihat Hasil"; $("continueBtn").onclick=()=>{ $("warning").classList.add("hidden");warningOpen=false;finish(true);};}
+ else{$("warningMessage").textContent="Jangan ulangi pelanggaran ini. Sisa kesempatan: "+(3-strikes)+"."; $("continueBtn").textContent="Kembali ke Ujian"; $("continueBtn").onclick=()=>{$("warning").classList.add("hidden");warningOpen=false;};}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)countViolation();});
+window.addEventListener("blur",()=>{if(!document.hidden)countViolation();});
+$("startBtn").addEventListener("click",()=>{startAudio();$("intro").classList.add("hidden");$("exam").classList.remove("hidden");render();});
+function render(){
+ const isMC=index<20; $("sectionLabel").textContent=isMC?"Pilihan Ganda":"Esai";
+ $("counter").textContent="Soal "+(index+1)+" dari 25";
+ $("progressBar").style.width=((index+1)/25*100)+"%";
+ $("progressText").textContent=isMC?"Pilih satu jawaban yang paling tepat.":"Tuliskan jawaban dengan jelas.";
+ $("prevBtn").disabled=index===0; $("nextBtn").textContent=index===24?"Periksa & Selesaikan":"Berikutnya";
+ let html="";
+ if(isMC){const q=mc[index];html=`<div class="question"><p class="qtext">${index+1}. ${q.q}</p>${q.o.map((o,i)=>`<label class="option"><input type="radio" name="answer" value="${i}" ${answers[index]===i?"checked":""}><span><b>${"ABCDE"[i]}.</b> ${o}</span></label>`).join("")}</div>`;}
+ else{const q=essays[index-20];html=`<div class="question"><p class="qtext">${index+1}. ${q.q}</p><textarea id="essayInput" placeholder="Tulis jawabanmu di sini...">${escapeHtml(essayAnswers[index-20])}</textarea></div>`;}
+ $("questionHost").innerHTML=html;
+ if(isMC){document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener("change",e=>{answers[index]=Number(e.target.value);updateAnswered();}));}
+ else{$("essayInput").addEventListener("input",e=>{essayAnswers[index-20]=e.target.value;updateAnswered();});}
+ updateAnswered();
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateAnswered(){$("answered").textContent=answers.filter(v=>v!==null).length+essayAnswers.filter(v=>v.trim()).length;}
+$("prevBtn").onclick=()=>{if(index>0){saveEssay();index--;render();}};
+$("nextBtn").onclick=()=>{saveEssay();if(index<24){index++;render();}else finish(false);};
+function saveEssay(){if(index>=20){const el=$("essayInput");if(el)essayAnswers[index-20]=el.value;}}
+$("finishBtn").onclick=()=>{saveEssay();if(confirm("Yakin ingin menyelesaikan ujian? Jawaban tidak dapat diubah setelah dikumpulkan."))finish(false);};
+function finish(auto){
+ if(ended)return;saveEssay();ended=true;warningOpen=false;$("warning").classList.add("hidden");$("exam").classList.add("hidden");$("results").classList.remove("hidden");
+ const good=answers.filter((v,i)=>v===mc[i].a).length;
+ $("resultTitle").textContent=auto?"Ujian Otomatis Diselesaikan":"Ujian Selesai";
+ $("resultReason").textContent=auto?"Ujian diakhiri otomatis karena mencapai 3 kali pelanggaran.":"Jawaban berhasil dikumpulkan.";
+ $("score").textContent=good+"/20 ("+Math.round(good/20*100)+")";$("correct").textContent=good;$("wrong").textContent=20-good;
+ $("mcReview").innerHTML=mc.map((q,i)=>{const ok=answers[i]===q.a;const user=answers[i]===null?"Tidak dijawab":("ABCDE"[answers[i]]+". "+q.o[answers[i]]);return `<div class="answer-line"><b>${i+1}. ${q.q}</b><p class="${ok?"review-good":"review-bad"}">${ok?"BENAR":"SALAH / KOSONG"}</p><p>Jawabanmu: ${escapeHtml(user)}</p><p>Jawaban benar: <b>${"ABCDE"[q.a]}. ${q.o[q.a]}</b></p><p class="muted">Pembahasan: ${q.e}</p></div>`;}).join("");
+ $("essayReview").innerHTML=essays.map((q,i)=>`<div class="answer-line"><b>${i+21}. ${q.q}</b><p><b>Jawabanmu:</b><br>${essayAnswers[i].trim()?escapeHtml(essayAnswers[i]).replace(/\n/g,"<br>"):"Tidak dijawab"}</p><p class="muted"><b>Poin jawaban:</b> ${q.guide}</p></div>`).join("");
+ window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
